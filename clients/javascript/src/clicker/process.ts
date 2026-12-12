@@ -18,6 +18,19 @@ const INSTALLING_MARKER = '[pipe] installing browser';
 /** Bytes of trailing stderr kept for error messages. */
 const STDERR_TAIL_LIMIT = 8192;
 
+// libuv does not map the Windows Code Integrity error, so a Smart App Control
+// block (#907) reaches us only as a bare `spawn UNKNOWN`.
+function withSpawnHint(err: NodeJS.ErrnoException, binaryPath: string): Error {
+  if (process.platform === 'win32' && err.code === 'UNKNOWN') {
+    err.message +=
+      `\nWindows refused to start ${binaryPath}.` +
+      ' An application control policy such as Smart App Control or WDAC may have blocked it.' +
+      ' Look for Code Integrity event 3077 in Event Viewer under' +
+      ' Applications and Services Logs > Microsoft > Windows > CodeIntegrity > Operational.';
+  }
+  return err;
+}
+
 export interface VibiumProcessOptions {
   /** @internal Serve archive operations without a browser. */
   noBrowser?: boolean;
@@ -200,7 +213,7 @@ export class VibiumProcess {
             if (!resolved) {
               resolved = true;
               clearTimeout(timeout);
-              reject(err);
+              reject(withSpawnHint(err, binaryPath));
             }
           });
 

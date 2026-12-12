@@ -454,7 +454,8 @@ test-js-async: build-go
 		$(JS_ASYNC_ENGINE_TESTS) \
 		tests/js/async/chrome-video.test.js \
 		tests/js/async/pipe-launch.test.js \
-		tests/js/async/event-setup-ordering.test.js; \
+		tests/js/async/event-setup-ordering.test.js \
+		tests/js/async/spawn-error-hint.test.js; \
 	EXIT=$$?; \
 	node scripts/report-capability-summary.mjs $(CAP_SUMMARY_DIR)/js-async-$(ENGINE).ndjson; \
 	exit $$EXIT
